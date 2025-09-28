@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Luxury Haven Hotel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f7fb;
+            color: #333;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: #1e1e2f;
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo-icon {
+            font-size: 40px;
+            color: #c19a6b;
+        }
+        .logo-text {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .logo-text span {
+            color: #c19a6b;
+        }
+        .menu {
+            flex-grow: 1;
+        }
+        .menu a {
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: white;
+            font-size: 15px;
+            transition: background 0.3s ease;
+        }
+        .menu a:hover {
+            background: #34344d;
+        }
+        .logout {
+            padding: 20px;
+        }
+        .logout button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #dc3545;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .logout button:hover {
+            background: #b02a37;
+        }
+
+        /* Main */
+        .main {
+            margin-left: 240px;
+            padding: 20px;
+            flex-grow: 1;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .topbar h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #333;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-icon {
+            font-size: 30px;
+            color: #c19a6b;
+        }
+        .card h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #444;
+        }
+        .card p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <div>
+        <div class="logo">
+            <i class="fas fa-hotel logo-icon"></i>
+            <div class="logo-text">Luxury <span>Haven</span></div>
+        </div>
+        <div class="menu">
+            <a href="/api/manage"><i class="fas fa-bed"></i> Manage Users</a>
+            <a href="/api/rooms-halls/view"><i class="fas fa-building"></i> Eadit Halls</a>
+            <a href="/api/rooms-halls/add"><i class="fas fa-users"></i> Add Halls</a>
+            <a href="/api/calendarview/add"><i class="fas fa-calendar-check"></i>Add Calendar View</a>
+            <a href="/api/rooms-halls/view"><i class="fas fa-calendar-check"></i> Bookings</a>
+            <a href="/api/wedingpackage/create">Create Wedding Package</a>
+            <a href="http://localhost:63342/demo/templates/editdeletepackage.html?_ijt=6jteutd6i1r1qbl2foe7mjts0a&_ij_reload=RELOAD_ON_SAVE">Edit/Delete Packages</a>
+            <a href="#"><i class="fas fa-chart-line"></i> Reports</a>
+        </div>
+    </div>
+    <div class="logout">
+        <button><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+    <div class="topbar">
+        <h1>Admin Dashboard</h1>
+        <span>Welcome, Admin</span>
+    </div>
+    <div class="cards">
+        <div class="card" onclick="location.href='#'">
+            <div>
+                <h3>Rooms</h3>
+                <p>Manage all rooms</p>
+            </div>
+            <i class="fas fa-bed card-icon"></i>
+        </div>
+        <div class="card" onclick="location.href='#'">
+            <div>
+                <h3>Halls</h3>
+                <p>Manage event halls</p>
+            </div>
+            <i class="fas fa-building card-icon"></i>
+        </div>
+        <div class="card" onclick="location.href='#'">
+            <div>
+                <h3>Users</h3>
+                <p>Manage registered users</p>
+            </div>
+            <i class="fas fa-users card-icon"></i>
+        </div>
+        <div class="card" onclick="location.href='#'">
+            <div>
+                <h3>Bookings</h3>
+                <p>View all reservations</p>
+            </div>
+            <i class="fas fa-calendar-check card-icon"></i>
+        </div>
+        <div class="card" onclick="location.href='#'">
+            <div>
+                <h3>Reports</h3>
+                <p>Generate reports</p>
+            </div>
+            <i class="fas fa-chart-line card-icon"></i>
+        </div>
+    </div>
+</div>
+</body>
+</html>

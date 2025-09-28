@@ -1,0 +1,89 @@
+<!-- payhalls.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay for Hall Booking</title>
+    <link rel="stylesheet" href="styles.css"> <!-- Assume a CSS file -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+<header>
+    <h1>Luxury Haven - Payment</h1>
+</header>
+<main>
+    <section id="booking-details">
+        <h2>Booking Details</h2>
+        <div id="booking-info"></div>
+    </section>
+    <section id="payment-form">
+        <h2>Card Details</h2>
+        <form id="paymentForm">
+            <label for="cardNumber">Card Number:</label>
+            <input type="text" id="cardNumber" name="cardNumber" required pattern="\d{16}" placeholder="16-digit card number"><br><br>
+
+            <label for="expiry">Expiry Date (MM/YY):</label>
+            <input type="text" id="expiry" name="expiry" required pattern="(0[1-9]|1[0-2])\/\d{2}" placeholder="MM/YY"><br><br>
+
+            <label for="cvv">CVV:</label>
+            <input type="text" id="cvv" name="cvv" required pattern="\d{3}" placeholder="3-digit CVV"><br><br>
+
+            <button type="submit">Pay</button>
+        </form>
+    </section>
+</main>
+<script>
+    $(document).ready(function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookingId = urlParams.get('bookingId');
+
+        if (bookingId) {
+            // Fetch booking details from API (you'll need to add /api/bookings/{id} endpoint)
+            $.get(`/api/bookings/${bookingId}`, function(booking) {
+                // Also fetch associated hall details
+                $.get(`/api/rooms-halls/${booking.roomHallId}`, function(hall) {
+                    $('#booking-info').html(`
+                            <p><strong>Hall Capacity:</strong> ${hall.number}</p>
+                            <p><strong>Price:</strong> $${hall.price}</p>
+                            <p><strong>Start Date:</strong> ${booking.startDate}</p>
+                            <p><strong>End Date:</strong> ${booking.endDate}</p>
+                            <p><strong>Status:</strong> ${booking.status}</p>
+                        `);
+                });
+            }).fail(function() {
+                alert('Failed to load booking details.');
+            });
+        } else {
+            alert('No booking ID provided.');
+            window.location.href = '/api/rooms-halls/user-view';
+        }
+
+        $('#paymentForm').submit(function(e) {
+            e.preventDefault();
+            const cardNumber = $('#cardNumber').val();
+            const expiry = $('#expiry').val();
+            const cvv = $('#cvv').val();
+
+            const paymentData = {
+                bookingId: bookingId,
+                cardNumber: cardNumber,
+                expiry: expiry,
+                cvv: cvv
+                // In real app, do not store full card details; use a payment gateway like Stripe
+            };
+
+            $.post('/api/payments', paymentData, function(response) {
+                alert('Payment processed. Admin will review and approve.');
+                // Update booking status to 'paid' via backend
+                $.put(`/api/bookings/${bookingId}`, { status: 'paid' }, function() {
+                    window.location.href = '/api/rooms-halls/user-view'; // Or a confirmation page
+                });
+            }).fail(function(err) {
+                alert('Payment failed: ' + (err.responseJSON ? err.responseJSON.message : 'Unknown error'));
+            });
+        });
+    });
+</script>
+</body>
+</html>

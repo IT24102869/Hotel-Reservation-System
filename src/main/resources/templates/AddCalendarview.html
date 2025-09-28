@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Calendar Event - Luxury Haven Hotel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #c19a6b;
+            --secondary: #1a1a2e;
+            --light: #f9f9f9;
+            --danger: #dc3545;
+            --success: #28a745;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: #f5f7fb;
+            display: flex;
+        }
+        /* Sidebar Menu */
+        .menu {
+            width: 240px;
+            background: var(--secondary);
+            color: white;
+            min-height: 100vh;
+            padding: 20px 15px;
+            box-sizing: border-box;
+        }
+        .menu a {
+            display: block;
+            padding: 12px 14px;
+            margin: 8px 0;
+            text-decoration: none;
+            color: white;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        .menu a:hover {
+            background: var(--primary);
+        }
+        .menu i {
+            margin-right: 8px;
+        }
+        /* Main Content */
+        .container {
+            flex: 1;
+            padding: 30px;
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: #333; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 5px rgba(193,154,107,0.4);
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover { background: #a57c51; }
+        .error { color: var(--danger); font-size: 13px; display: none; margin-top: 4px; }
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+        }
+        .notification.success { background: var(--success); }
+        .notification.error { background: var(--danger); }
+        .notification.show { display: flex; animation: slideIn 0.4s ease; }
+        @keyframes slideIn {
+            from { transform: translateX(120%); }
+            to { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar Menu -->
+<div class="menu">
+    <a href="/api/manage"><i class="fas fa-users"></i> Manage Users</a>
+    <a href="/api/rooms-halls/view"><i class="fas fa-building"></i> View Halls/Rooms</a>
+    <a href="/api/rooms-halls/add"><i class="fas fa-plus"></i> Add Hall/Room</a>
+    <a href="/api/calendarview/add"><i class="fas fa-calendar-plus"></i> Add Calendar Event</a>
+    <a href="/api/calendarview/view"><i class="fas fa-calendar"></i> View Calendar</a>
+    <a href="/api/bookings"><i class="fas fa-book"></i> Bookings</a>
+    <a href="#"><i class="fas fa-chart-line"></i> Reports</a>
+</div>
+
+<!-- Main Form -->
+<div class="container">
+    <h2><i class="fas fa-calendar-plus"></i> Add Calendar Event</h2>
+    <form id="addCalendarviewForm">
+        <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date">
+            <span class="error" id="dateError">Date is required</span>
+        </div>
+        <div class="form-group">
+            <label for="wedingtype">Wedding Type</label>
+            <select id="wedingtype" name="wedingtype">
+                <option value="">Select Wedding Type</option>
+                <option value="Hindu">Hindu</option>
+                <option value="Muslim">Muslim</option>
+                <option value="Christian">Christian</option>
+            </select>
+            <span class="error" id="wedingtypeError">Wedding type is required</span>
+        </div>
+        <div class="form-group">
+            <label for="discription">Description</label>
+            <textarea id="discription" name="discription" rows="4"></textarea>
+            <span class="error" id="discriptionError">Description is required</span>
+        </div>
+        <div class="form-group">
+            <label for="location">Location</label>
+            <select id="location" name="location">
+                <option value="">Select Location</option>
+                <option value="Jaffna">Jaffna</option>
+                <option value="Vaniya">Vaniya</option>
+                <option value="Mannar">Mannar</option>
+                <option value="Kilinochi">Kilinochi</option>
+                <option value="Mullaithevu">Mullaithevu</option>
+            </select>
+            <span class="error" id="locationError">Location is required</span>
+        </div>
+        <div class="form-group">
+            <label for="image">Image URL (optional)</label>
+            <input type="url" id="image" name="image" placeholder="https://example.com/image.jpg">
+        </div>
+        <div class="form-group">
+            <label for="time">Time</label>
+            <input type="text" id="time" name="time" placeholder="e.g., 10:00 AM - 2:00 PM">
+            <span class="error" id="timeError">Time is required</span>
+        </div>
+        <button type="submit"><i class="fas fa-save"></i> Add Event</button>
+    </form>
+</div>
+
+<div id="notification" class="notification">
+    <i class="fas fa-info-circle"></i><span id="notifText"></span>
+</div>
+
+<script>
+    const form = document.getElementById('addCalendarviewForm');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = {
+            date: form.date.value,
+            wedingtype: form.wedingtype.value,
+            discription: form.discription.value,
+            location: form.location.value,
+            image: form.image.value || null,
+            time: form.time.value
+        };
+
+        document.querySelectorAll('.error').forEach(err => err.style.display = 'none');
+        let valid = true;
+        if (!formData.date) { document.getElementById('dateError').style.display = 'block'; valid = false; }
+        if (!formData.wedingtype) { document.getElementById('wedingtypeError').style.display = 'block'; valid = false; }
+        if (!formData.discription) { document.getElementById('discriptionError').style.display = 'block'; valid = false; }
+        if (!formData.location) { document.getElementById('locationError').style.display = 'block'; valid = false; }
+        if (!formData.time) { document.getElementById('timeError').style.display = 'block'; valid = false; }
+        if (!valid) return;
+
+        try {
+            const response = await fetch('http://localhost:8080/api/calendarview', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+            if (response.ok) {
+                showNotification('Event added successfully!', true);
+                form.reset();
+            } else {
+                const error = await response.json();
+                showNotification('Error: ' + error.message, false);
+            }
+        } catch (err) {
+            showNotification('Error: ' + err.message, false);
+        }
+    });
+
+    function showNotification(msg, success = true) {
+        const notif = document.getElementById('notification');
+        const text = document.getElementById('notifText');
+        text.textContent = msg;
+        notif.className = 'notification ' + (success ? 'success' : 'error') + ' show';
+        setTimeout(() => notif.classList.remove('show'), 3000);
+    }
+</script>
+</body>
+</html>

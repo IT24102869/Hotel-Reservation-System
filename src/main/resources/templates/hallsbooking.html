@@ -1,0 +1,90 @@
+<!-- hallsbooking.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Hall</title>
+    <link rel="stylesheet" href="styles.css"> <!-- Assume a CSS file -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+<header>
+    <h1>Luxury Haven - Book Hall</h1>
+</header>
+<main>
+    <section id="hall-details">
+        <h2>Hall Details</h2>
+        <div id="hall-info"></div>
+    </section>
+    <section id="booking-form">
+        <h2>Booking Information</h2>
+        <form id="bookingForm">
+            <label for="startDate">Start Date:</label>
+            <input type="date" id="startDate" name="startDate" required><br><br>
+
+            <label for="endDate">End Date:</label>
+            <input type="date" id="endDate" name="endDate" required><br><br>
+
+            <button type="submit">Submit Booking Request</button>
+        </form>
+    </section>
+</main>
+<script>
+    $(document).ready(function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const hallId = urlParams.get('id');
+
+        if (hallId) {
+            // Fetch hall details from API
+            $.get(`/api/rooms-halls/${hallId}`, function(hall) {
+                if (hall.types !== 'halls') {
+                    alert('This is not a hall.');
+                    window.location.href = '/api/rooms-halls/user-view';
+                    return;
+                }
+                $('#hall-info').html(`
+                        <p><strong>Type:</strong> ${hall.types}</p>
+                        <p><strong>Capacity:</strong> ${hall.number}</p>
+                        <p><strong>Available:</strong> ${hall.available ? 'Yes' : 'No'}</p>
+                        <p><strong>Air Conditioned:</strong> ${hall.aircondition ? 'Yes' : 'No'}</p>
+                        <p><strong>Price:</strong> $${hall.price}</p>
+                        <img src="${hall.image}" alt="Hall Image" width="300">
+                    `);
+            }).fail(function() {
+                alert('Failed to load hall details.');
+            });
+        } else {
+            alert('No hall ID provided.');
+            window.location.href = '/api/rooms-halls/user-view';
+        }
+
+        $('#bookingForm').submit(function(e) {
+            e.preventDefault();
+            const startDate = $('#startDate').val();
+            const endDate = $('#endDate').val();
+
+            if (new Date(startDate) >= new Date(endDate)) {
+                alert('End date must be after start date.');
+                return;
+            }
+
+            const bookingData = {
+                roomHallId: hallId,
+                startDate: startDate,
+                endDate: endDate,
+                status: 'pending'
+                // Assume userId or other fields if user auth is added later
+            };
+
+            $.post('/api/bookings', bookingData, function(response) {
+                alert('Booking request sent to admin.');
+                window.location.href = `/payhalls.html?bookingId=${response.id}`;
+            }).fail(function(err) {
+                alert('Failed to submit booking: ' + (err.responseJSON ? err.responseJSON.message : 'Unknown error'));
+            });
+        });
+    });
+</script>
+</body>
+</html>

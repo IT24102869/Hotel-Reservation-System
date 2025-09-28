@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Booking - Luxury Haven Hotel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            width: 400px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+        }
+        .info-display {
+            text-align: center;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+        .total-price {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Hotel Booking</h2>
+    <div class="error" id="errorMessage"></div>
+    <div class="info-display" id="imageDisplay"></div>
+    <div class="info-display" id="dateRangeDisplay"></div>
+    <div class="info-display" id="priceDisplay"></div>
+    <div class="total-price" id="totalPriceDisplay"></div>
+    <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+        <span class="error" id="emailError">Email is required</span>
+    </div>
+    <input type="hidden" id="roomOrHall" name="roomOrHall">
+    <button onclick="processBooking()">Book</button>
+</div>
+<div class="footer">
+    Last updated: Saturday, September 20, 2025, 07:13 PM IST
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const bookingData = JSON.parse(sessionStorage.getItem('bookingData'));
+        if (bookingData) {
+            document.getElementById('roomOrHall').value = bookingData.roomOrHall;
+            document.getElementById('imageDisplay').innerHTML = bookingData.image ? `<img src="${bookingData.image}" alt="Hotel Image">` : 'No Image';
+            const startDate = bookingData.startDate;
+            const endDate = bookingData.endDate;
+            document.getElementById('dateRangeDisplay').textContent = `Date: ${startDate} to ${endDate}`;
+            const price = parseFloat(bookingData.price.replace('$', ''));
+            document.getElementById('priceDisplay').textContent = `Price per Day: ${bookingData.price}`;
+            const totalPrice = (3 * price).toFixed(2);
+            document.getElementById('totalPriceDisplay').textContent = `Total Price (3 days): $${totalPrice}`;
+        } else {
+            showError('No room/hall selected for booking.');
+        }
+    });
+
+    async function processBooking() {
+        const email = document.getElementById('email').value;
+        const roomOrHall = document.getElementById('roomOrHall').value;
+        const bookingData = JSON.parse(sessionStorage.getItem('bookingData'));
+
+        if (!email) {
+            document.getElementById('emailError').style.display = 'block';
+            return;
+        }
+        document.querySelectorAll('.error').forEach(error => error.style.display = 'none');
+
+        const hotelbooking = {
+            id: crypto.randomUUID(),
+            email: email,
+            date: new Date().toISOString().split('T')[0],
+            price: bookingData.price,
+            startDate: bookingData.startDate,
+            endDate: bookingData.endDate,
+            roomOrHall: roomOrHall
+        };
+
+        try {
+            const response = await fetch('http://localhost:8080/api/wedingpackage/hotelbook', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(hotelbooking)
+            });
+
+            if (response.ok) {
+                alert('Booking successful!');
+                sessionStorage.removeItem('bookingData');
+                window.location.href = '/api/wedingpackage/view'; // Redirect to view page
+            } else {
+                const error = await response.json();
+                showError('Error: ' + error.message);
+            }
+        } catch (error) {
+            showError('Failed to process booking: ' + error.message);
+        }
+    }
+
+    function showError(message) {
+        const errorDiv = document.getElementById('errorMessage');
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+        setTimeout(() => errorDiv.style.display = 'none', 5000);
+    }
+</script>
+</body>
+</html>
